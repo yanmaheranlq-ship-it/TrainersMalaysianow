@@ -32,4 +32,14 @@ out.push(ed(C + 'TopRankingTrainers.tsx', [
   ["Math.random() * localTrainers.length);\n      const targetTrainer = localTrainers[randomIndex]", "Math.random() * rated.length);\n      const targetTrainer = rated[randomIndex]"],
   ["const sortedTrainers = [...localTrainers].sort(", "const sortedTrainers = localTrainers.filter((t) => t.rating > 0).sort("]
 ]));
-out.p
+out.push(ed(C + 'HRDCorpBadges.tsx', [
+  ["  compact?: boolean;\n}", "  compact?: boolean;\n  accreditedOnly?: boolean;\n}"],
+  ["  compact = false \n}) => {", "  compact = false,\n  accreditedOnly = false\n}) => {"],
+  ["{/* Badge 2 */}\n        <div ", "{/* Badge 2 */}\n        <div style={{ display: accreditedOnly ? 'none' : undefined }} "],
+  ["{/* Badge 3 */}\n        <div ", "{/* Badge 3 */}\n        <div style={{ display: accreditedOnly ? 'none' : undefined }} "]
+]));
+const hide = (k) => `<div style={{ display: ext.${k}.length ? undefined : 'none' }} `;
+let d = ed(C + 'TrainerDetailModal.tsx', [
+  ["{/* Academic Qualification */}\n                      <div ", "{/* Academic Qualification */}\n                      " + hide('academic')],
+  ["{/* Professional Qualification */}\n                      <div ", "{/* Professional Qualification */}\n                      " + hide('professional')],
+  ["{/* Years of Career Experience */}\n                     
