@@ -49,4 +49,22 @@ let d = ed(C + 'TrainerDetailModal.tsx', [
   ["if (allTrainers && allTrainers.length > 0) {", "if (trainer.rating > 0 && allTrainers && allTrainers.length > 0) {"],
   ["                      <Briefcase size={12} className=\"text-red-500\" />\n                      <span>Experience:", "                      {trainer.experience && <Briefcase size={12} className=\"text-red-500\" />}\n                      <span style={{ display: trainer.experience ? undefined : 'none' }}>Experience:"],
   ["                        {trainer.title}\n                      </p>", "                        {trainer.title}\n                      </p>\n                      {trainer.location && <p className=\"text-xs text-zinc-500 font-semibold mt-1\">Lokasi: {trainer.location}</p>}"],
-  ["                <div className=\"w-full pt-4 border-t border-zinc-200 mt-4 text-left\">\n                  <HRDCorpBadges />\n                </div>", "                {(trainer.subscriptionPlan !== 'Import Trainerpreneur' || trainer.certifications.includes('HRD Corp Accredited Trainer')) && (\n                  <div className=\"w-full pt-4 border-t border-zinc-200 mt-4 text-left\">\n                    <HRDCorpBadges accreditedOnly={trainer.subscriptionPlan === 'Import Trainerpreneur'}
+  ["                <div className=\"w-full pt-4 border-t border-zinc-200 mt-4 text-left\">\n                  <HRDCorpBadges />\n                </div>", "                {(trainer.subscriptionPlan !== 'Import Trainerpreneur' || trainer.certifications.includes('HRD Corp Accredited Trainer')) && (\n                  <div className=\"w-full pt-4 border-t border-zinc-200 mt-4 text-left\">\n                    <HRDCorpBadges accreditedOnly={trainer.subscriptionPlan === 'Import Trainerpreneur'} />\n                  </div>\n                )}"]
+]);
+const i = d[1].indexOf('export function getTrainerExtendedDetails'), j = d[1].indexOf('interface TrainerDetailModalProps');
+if (i < 0 || j < i) { bad++; console.log('MISS details'); }
+d[1] = d[1].slice(0, i) + `export function getTrainerExtendedDetails(trainer: Trainer) {
+  const professional = trainer.professionalQualification || [];
+  return {
+    academic: trainer.academicQualification || [],
+    professional: professional.length ? professional : trainer.certifications,
+    experience: trainer.experience || '',
+    companies: trainer.previousCompanies || [],
+    topics: trainer.trainingTopics || []
+  };
+}
+
+` + d[1].slice(j);
+out.push(d);
+if (bad) console.log('NOT WRITTEN', bad);
+else { for (const [p, s] of out) W(p, s); console.log('PATCH OK', out.length); }
