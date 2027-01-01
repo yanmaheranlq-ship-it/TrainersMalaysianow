@@ -37,4 +37,41 @@ $('check').onclick = async () => {
     const fresh = rows.filter((r) => !r.match_name && !ids.has(r.id));
     say('Dalam database: ' + now.length + ', dah import: ' + rows.filter((r) => ids.has(r.id)).length);
     say('Dalam fail: ' + rows.length + ', baru: ' + fresh.length + ', padan profil lama: ' + rows.filter((r) => r.match_name && names.has(norm(r.match_name))).length);
-    
+    say('Gambar dipilih: ' + pics.size + ', tak jumpa: ' + rows.filter((r) => r.photo_file && !pics.has(r.photo_file)).length);
+    say('Nama baru yang dah wujud: ' + (fresh.filter((r) => names.has(norm(r.row.name))).map((r) => r.row.name).join(', ') || 'tiada'));
+  } catch (e) { say('RALAT ' + e.message); }
+};
+async function run(limit) {
+  try {
+    const { rows, pics, now } = await load();
+    const ids = new Set(now.map((t) => t.id));
+    let todo = rows.filter((r) => !r.match_name && !ids.has(r.id));
+    if (limit) todo = todo.slice(0, limit);
+    let ok = 0, bad = 0, upd = 0;
+    for (const r of todo) {
+      const row = { ...r.row, id: r.id };
+      const f = r.photo_file && pics.get(r.photo_file);
+      if (f) {
+        const up = await db.storage.from('trainer-avatars').upload(r.id + '.jpg', f, { upsert: true, contentType: 'image/jpeg' });
+        if (up.error) { bad++; say('GAGAL gambar ' + row.name + ': ' + up.error.message); continue; }
+        row.avatar = db.storage.from('trainer-avatars').getPublicUrl(r.id + '.jpg').data.publicUrl;
+      } else row.avatar = initials(row.name);
+      const { error } = await db.from('trainers').insert(row);
+      if (error) { bad++; say('GAGAL ' + row.name + ': ' + error.message); } else ok++;
+    }
+    if (!limit) for (const r of rows.filter((x) => x.match_name)) {
+      const t = now.filter((x) => norm(x.name) === norm(r.match_name));
+      if (t.length !== 1) { bad++; say('Padanan ' + t.length + ': ' + r.match_name); continue; }
+      const ch = {};
+      for (const k of FILL) if (empty(t[0][k]) && !empty(r.row[k])) ch[k] = r.row[k];
+      if (!Object.keys(ch).length) continue;
+      const { error } = await db.from('trainers').update(ch).eq('id', t[0].id);
+      if (error) { bad++; say('GAGAL ' + r.match_name + ': ' + error.message); } else { upd++; say('Lengkapkan ' + r.match_name + ': ' + Object.keys(ch).join(', ')); }
+    }
+    say('SIAP tambah ' + ok + ', lengkapkan ' + upd + ', gagal ' + bad + ', jumlah sekarang ' + (await state()).length);
+  } catch (e) { say('RALAT ' + e.message); }
+}
+$('ten').onclick = () => run(10);
+$('all').onclick = () => run(0);
+state().then((d) => say('Sambungan OK, trainer: ' + d.length), (e) => say('RALAT ' + e.message));
+</script>
