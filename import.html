@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Import trainer</title>
+<body style="font:14px sans-serif;padding:20px">
+<h2>Import trainer (tidak diterbitkan)</h2>
+<p>JSON <input id="j" type="file" accept=".json"></p>
+<p>Gambar <input id="p" type="file" accept="image/jpeg" multiple></p>
+<p><button id="check">Semak</button> <button id="ten">Import 10</button> <button id="all">Import semua</button></p>
+<pre id="log">Sedia</pre>
+<script type="module">
+import { supabase as db } from '/src/lib/supabase.ts';
+const $ = (i) => document.getElementById(i);
+const say = (t) => { $('log').textContent += '\n' + t; };
+const PLAN = 'Import Trainerpreneur';
+const FILL = ['experience', 'certifications', 'skills', 'ttt_cert_no', 'academic_qualification', 'professional_qualification', 'previous_companies', 'training_topics', 'location', 'secondary_category'];
+const empty = (v) => v == null || v === '' || (Array.isArray(v) && !v.length);
+const norm = (s) => s.trim().toLowerCase();
+async function state() {
+  const { data, error } = await db.from('trainers').select('id,name,subscription_plan,' + FILL.join(','));
+  if (error) throw error;
+  return data;
+}
+async function load() {
+  const rows = JSON.parse(await $('j').files[0].text());
+  const pics = new Map([...$('p').files].map((f) => [f.name, f]));
+  return { rows, pics, now: await state() };
+}
+function initials(n) {
+  const t = n.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#27272a"/><text x="200" y="230" font-family="sans-serif" font-size="120" fill="#fff" text-anchor="middle">' + t + '</text></svg>');
+}
+$('check').onclick = async () => {
+  try {
+    const { rows, pics, now } = await load();
+    const ids = new Set(now.map((t) => t.id));
+    const names = new Set(now.map((t) => norm(t.name)));
+    const fresh = rows.filter((r) => !r.match_name && !ids.has(r.id));
+    say('Dalam database: ' + now.length + ', dah import: ' + rows.filter((r) => ids.has(r.id)).length);
+    say('Dalam fail: ' + rows.length + ', baru: ' + fresh.length + ', padan profil lama: ' + rows.filter((r) => r.match_name && names.has(norm(r.match_name))).length);
+    
