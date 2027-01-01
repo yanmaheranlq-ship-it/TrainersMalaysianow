@@ -20,9 +20,11 @@ async function state() {
   if (error) throw error;
   return data;
 }
+const PICS = new Map();
+document.getElementById('p').onchange = (e) => { for (const x of e.target.files) PICS.set(x.name, x); say('Gambar: ' + PICS.size); };
 async function load() {
   const rows = JSON.parse(await $('j').files[0].text());
-  const pics = new Map([...$('p').files].map((f) => [f.name, f]));
+  const pics = PICS;
   return { rows, pics, now: await state() };
 }
 function initials(n) {
@@ -47,7 +49,7 @@ async function run(limit) {
     const ids = new Set(now.map((t) => t.id));
     let todo = rows.filter((r) => !r.match_name && !ids.has(r.id));
     if (limit) todo = todo.slice(0, limit);
-    let ok = 0, bad = 0, upd = 0;
+    if (todo.some((r) => r.photo_file && PICS.has(r.photo_file) === false)) throw new Error('gambar belum lengkap'); let ok = 0, bad = 0, upd = 0;
     for (const r of todo) {
       const row = { ...r.row, id: r.id };
       const f = r.photo_file && pics.get(r.photo_file);
