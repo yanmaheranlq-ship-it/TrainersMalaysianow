@@ -33,8 +33,6 @@ export interface Trainer {
   subscriptionStatus?: 'pending' | 'active' | 'expired';
   subscriptionPlan?: string;
   subscribedAt?: string;
-  location?: string;
-  secondaryCategory?: string;
 }
 
 export interface PortfolioItem {
