@@ -22,4 +22,14 @@ out.push(ed('src/App.tsx', [
   ["matchSkills || matchCerts);", "matchSkills || matchCerts || (t.trainingTopics || []).some((x) => x.toLowerCase().includes(searchLower)) || (t.location || '').toLowerCase().includes(searchLower));"]
 ]));
 out.push(ed(C + 'TrainerBentoGrid.tsx', [
-  ["category === 'all' || t.category === category);",
+  ["category === 'all' || t.category === category);", "category === 'all' || t.category === category || t.secondaryCategory === category);"],
+  ["sortedTrainersForRanking.slice(0, 5)", "sortedTrainersForRanking.filter(t => t.rating > 0).slice(0, 5)"],
+  ["{tr.rating.toFixed(2)}", "{tr.rating > 0 ? tr.rating.toFixed(2) : 'Belum ada review'}"],
+  ["Experience: <span className=\"font-bold text-white\">{tr.experience}</span>", "{tr.experience && <>Experience: <span className=\"font-bold text-white\">{tr.experience}</span></>}"]
+]));
+out.push(ed(C + 'TopRankingTrainers.tsx', [
+  ["if (localTrainers.length === 0) return;", "const rated = localTrainers.filter((t) => t.rating > 0);\n      if (rated.length === 0) return;"],
+  ["Math.random() * localTrainers.length);\n      const targetTrainer = localTrainers[randomIndex]", "Math.random() * rated.length);\n      const targetTrainer = rated[randomIndex]"],
+  ["const sortedTrainers = [...localTrainers].sort(", "const sortedTrainers = localTrainers.filter((t) => t.rating > 0).sort("]
+]));
+out.p
