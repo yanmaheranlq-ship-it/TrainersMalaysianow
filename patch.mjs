@@ -42,4 +42,9 @@ const hide = (k) => `<div style={{ display: ext.${k}.length ? undefined : 'none'
 let d = ed(C + 'TrainerDetailModal.tsx', [
   ["{/* Academic Qualification */}\n                      <div ", "{/* Academic Qualification */}\n                      " + hide('academic')],
   ["{/* Professional Qualification */}\n                      <div ", "{/* Professional Qualification */}\n                      " + hide('professional')],
-  ["{/* Years of Career Experience */}\n                     
+  ["{/* Years of Career Experience */}\n                      <div ", "{/* Years of Career Experience */}\n                      " + hide('experience')],
+  ["{/* Previous Companies */}\n                      <div ", "{/* Previous Companies */}\n                      " + hide('companies')],
+  ["{/* Training Topics Conducted */}\n                    <div ", "{/* Training Topics Conducted */}\n                    " + hide('topics')],
+  ["<span className=\"font-bold text-zinc-900 text-sm\">{trainer.rating.toFixed(2)}</span>\n                  <span className=\"text-zinc-400 text-xs\">/ 5</span>", "<span className=\"font-bold text-zinc-900 text-sm\">{trainer.rating > 0 ? trainer.rating.toFixed(2) : 'Belum ada review'}</span>\n                  {trainer.rating > 0 && <span className=\"text-zinc-400 text-xs\">/ 5</span>}"],
+  ["if (allTrainers && allTrainers.length > 0) {", "if (trainer.rating > 0 && allTrainers && allTrainers.length > 0) {"],
+  ["                      <Briefcase size={12} className=\"text-red-500\" />\n          
