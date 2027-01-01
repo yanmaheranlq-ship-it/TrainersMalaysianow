@@ -55,6 +55,7 @@ type TrainerRow = {
   academic_qualification: string[] | null; professional_qualification: string[] | null;
   previous_companies: string[] | null; training_topics: string[] | null;
   subscription_status: string | null; subscription_plan: string | null; subscribed_at: string | null;
+  location: string | null; secondary_category: string | null;
   created_at: string;
 };
 const mapTrainer = (r: TrainerRow): Trainer => ({
@@ -74,6 +75,8 @@ const mapTrainer = (r: TrainerRow): Trainer => ({
   subscriptionStatus: (r.subscription_status as Trainer['subscriptionStatus']) || 'pending',
   subscriptionPlan: r.subscription_plan || undefined,
   subscribedAt: r.subscribed_at || undefined,
+  location: r.location || undefined,
+  secondaryCategory: r.secondary_category || undefined,
 });
 const trainerToRow = (t: Trainer) => ({
   id: t.id, name: t.name, title: t.title, category: t.category,
@@ -91,6 +94,8 @@ const trainerToRow = (t: Trainer) => ({
   subscription_status: t.subscriptionStatus || 'pending',
   subscription_plan: t.subscriptionPlan || null,
   subscribed_at: t.subscribedAt || null,
+  location: t.location || null,
+  secondary_category: t.secondaryCategory || null,
 });
 
 type PortfolioRow = {
@@ -214,6 +219,14 @@ const safeLocalStorage = {
   }
 };
 
+const applyCategoryRules = (t: Trainer): Trainer => ({
+  ...t,
+  // Imported rows keep the category stored in the database — never re-guessed
+  category: t.subscriptionPlan === 'Import Trainerpreneur'
+    ? t.category
+    : enrichCategory(t.title, t.skills, t.category),
+});
+
 export default function App() {
   // 1. Core State — loaded from Supabase on mount
   const [trainers, setTrainers] = useState<Trainer[]>([]);
@@ -236,11 +249,7 @@ export default function App() {
         if (rRes.error) console.error('registrations load error:', rRes.error.message);
         if (fRes.error) console.error('feedbacks load error:', fRes.error.message);
 
-        const loadedTrainers = (tRes.data || []).map(mapTrainer).map(t => ({
-          ...t,
-          category: enrichCategory(t.title, t.skills, t.category),
-        }));
-        setTrainers(loadedTrainers);
+        setTrainers((tRes.data || []).map(mapTrainer).map(applyCategoryRules));
 
         const loadedPortfolios = (pRes.data || []).map(mapPortfolio).map(p => ({
           ...p,
@@ -504,6 +513,16 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [lastScrollY, showHeader]);
 
+  // Reload trainers straight from the database (used after bulk import/undo)
+  const reloadTrainers = async () => {
+    const tRes = await supabase.from('trainers').select('*');
+    if (tRes.error) {
+      console.error('trainers reload error:', tRes.error.message);
+      return;
+    }
+    setTrainers((tRes.data || []).map(mapTrainer).map(applyCategoryRules));
+  };
+
   // 3. Reset Data handler (To restore initial values easily)
   const handleResetData = () => {
     let confirmReset = true;
@@ -522,7 +541,7 @@ export default function App() {
         ]);
         if (tRes.error) console.error('reset trainers error:', tRes.error.message);
         if (pRes.error) console.error('reset portfolios error:', pRes.error.message);
-        setTrainers((tRes.data || []).map(mapTrainer).map(t => ({ ...t, category: enrichCategory(t.title, t.skills, t.category) })));
+        setTrainers((tRes.data || []).map(mapTrainer).map(applyCategoryRules));
         setPortfolios((pRes.data || []).map(mapPortfolio).map(p => ({ ...p, status: p.status || 'Selesai' })));
       })();
     }
@@ -546,17 +565,19 @@ export default function App() {
   // 6. Filtering Logic
   // Filter trainers first
   const filteredTrainers = trainers.filter((t) => {
-    const matchCategory = selectedCategory === 'all' || t.category === selectedCategory;
+    const matchCategory = selectedCategory === 'all' || t.category === selectedCategory || t.secondaryCategory === selectedCategory;
     const searchLower = searchQuery.toLowerCase().trim();
     if (!searchLower) return matchCategory;
 
-    // Search matches trainer name, title, skills, or certifications
+    // Search matches trainer name, title, skills, certifications, topics, or location
     const matchName = t.name.toLowerCase().includes(searchLower);
     const matchTitle = t.title.toLowerCase().includes(searchLower);
     const matchSkills = t.skills.some((s) => s.toLowerCase().includes(searchLower));
     const matchCerts = t.certifications.some((c) => c.toLowerCase().includes(searchLower));
+    const matchTopics = (t.trainingTopics || []).some((s) => s.toLowerCase().includes(searchLower));
+    const matchLocation = (t.location || '').toLowerCase().includes(searchLower);
 
-    return matchCategory && (matchName || matchTitle || matchSkills || matchCerts);
+    return matchCategory && (matchName || matchTitle || matchSkills || matchCerts || matchTopics || matchLocation);
   });
 
   // Filter portfolios
@@ -575,7 +596,7 @@ export default function App() {
   // Get item counts for categories (to display in tabs)
   const getCategoryCount = (cat: CategoryType | 'all') => {
     if (cat === 'all') return trainers.length;
-    return trainers.filter((t) => t.category === cat).length;
+    return trainers.filter((t) => t.category === cat || t.secondaryCategory === cat).length;
   };
 
   const handleSaveRegistration = (e: React.FormEvent) => {
@@ -1114,6 +1135,7 @@ export default function App() {
         registrations={registrations}
         feedbacks={feedbacks}
         onSelectTrainer={setSelectedTrainer}
+        onReloadTrainers={reloadTrainers}
         onApproveRegistration={async (id, status) => {
           const { error } = await supabase.from('registrations').update({ status }).eq('id', id);
           if (!error) {
