@@ -366,11 +366,13 @@ export const ClaimableLogo: React.FC<{ className?: string; size?: number }> = ({
 interface HRDCorpBadgesProps {
   showTitle?: boolean;
   compact?: boolean;
+  accreditedOnly?: boolean;
 }
 
 export const HRDCorpBadges: React.FC<HRDCorpBadgesProps> = ({ 
   showTitle = true,
-  compact = false 
+  compact = false,
+  accreditedOnly = false
 }) => {
   return (
     <div className="w-full text-left" id="hrdcorp-badges-section">
@@ -399,7 +401,7 @@ export const HRDCorpBadges: React.FC<HRDCorpBadgesProps> = ({
         </div>
 
         {/* Badge 2 */}
-        <div className="group relative flex flex-col items-center p-2 rounded-xl bg-white border border-zinc-150 hover:border-red-200 hover:shadow-md transition-all duration-300">
+        <div style={{ display: accreditedOnly ? 'none' : undefined }} className="group relative flex flex-col items-center p-2 rounded-xl bg-white border border-zinc-150 hover:border-red-200 hover:shadow-md transition-all duration-300">
           <RegisteredProviderLogo size={compact ? 45 : 68} className="transition-transform duration-350 ease-out group-hover:scale-110" />
           {!compact && (
             <span className="text-[9px] font-black text-zinc-700 mt-2 text-center leading-tight">
@@ -415,7 +417,7 @@ export const HRDCorpBadges: React.FC<HRDCorpBadgesProps> = ({
         </div>
 
         {/* Badge 3 */}
-        <div className="group relative flex flex-col items-center p-2 rounded-xl bg-white border border-zinc-150 hover:border-red-200 hover:shadow-md transition-all duration-300">
+        <div style={{ display: accreditedOnly ? 'none' : undefined }} className="group relative flex flex-col items-center p-2 rounded-xl bg-white border border-zinc-150 hover:border-red-200 hover:shadow-md transition-all duration-300">
           <ClaimableLogo size={compact ? 45 : 68} className="transition-transform duration-350 ease-out group-hover:scale-110" />
           {!compact && (
             <span className="text-[9px] font-black text-zinc-700 mt-2 text-center leading-tight">

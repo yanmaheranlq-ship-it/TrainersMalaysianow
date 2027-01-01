@@ -52,11 +52,12 @@ export default function TopRankingTrainers({ trainers, onSelectTrainer }: TopRan
   // Set up the dynamic simulation loop for interactive live ranking transitions
   useEffect(() => {
     const interval = setInterval(() => {
-      if (localTrainers.length === 0) return;
+      const rated = localTrainers.filter((t) => t.rating > 0);
+      if (rated.length === 0) return;
 
       // Select a random trainer
-      const randomIndex = Math.floor(Math.random() * localTrainers.length);
-      const targetTrainer = localTrainers[randomIndex];
+      const randomIndex = Math.floor(Math.random() * rated.length);
+      const targetTrainer = rated[randomIndex];
 
       // Store current sorted state to track pre-update rankings
       const currentSortedIds = [...localTrainers]
@@ -160,7 +161,7 @@ export default function TopRankingTrainers({ trainers, onSelectTrainer }: TopRan
   }, []);
 
   // Sort trainers dynamically by rating (descending), then by projects count (descending)
-  const sortedTrainers = [...localTrainers].sort((a, b) => {
+  const sortedTrainers = localTrainers.filter((t) => t.rating > 0).sort((a, b) => {
     if (b.rating !== a.rating) {
       return b.rating - a.rating;
     }

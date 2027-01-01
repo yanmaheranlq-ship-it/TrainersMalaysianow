@@ -55,6 +55,7 @@ type TrainerRow = {
   academic_qualification: string[] | null; professional_qualification: string[] | null;
   previous_companies: string[] | null; training_topics: string[] | null;
   subscription_status: string | null; subscription_plan: string | null; subscribed_at: string | null;
+  location?: string | null; secondary_category?: string | null;
   created_at: string;
 };
 const mapTrainer = (r: TrainerRow): Trainer => ({
@@ -74,6 +75,8 @@ const mapTrainer = (r: TrainerRow): Trainer => ({
   subscriptionStatus: (r.subscription_status as Trainer['subscriptionStatus']) || 'pending',
   subscriptionPlan: r.subscription_plan || undefined,
   subscribedAt: r.subscribed_at || undefined,
+  location: r.location || undefined,
+  secondaryCategory: (r.secondary_category as CategoryType) || undefined,
 });
 const trainerToRow = (t: Trainer) => ({
   id: t.id, name: t.name, title: t.title, category: t.category,
@@ -91,6 +94,8 @@ const trainerToRow = (t: Trainer) => ({
   subscription_status: t.subscriptionStatus || 'pending',
   subscription_plan: t.subscriptionPlan || null,
   subscribed_at: t.subscribedAt || null,
+  location: t.location || null,
+  secondary_category: t.secondaryCategory || null,
 });
 
 type PortfolioRow = {
@@ -238,7 +243,7 @@ export default function App() {
 
         const loadedTrainers = (tRes.data || []).map(mapTrainer).map(t => ({
           ...t,
-          category: enrichCategory(t.title, t.skills, t.category),
+          category: t.subscriptionPlan === 'Import Trainerpreneur' ? t.category : enrichCategory(t.title, t.skills, t.category),
         }));
         setTrainers(loadedTrainers);
 
@@ -522,7 +527,7 @@ export default function App() {
         ]);
         if (tRes.error) console.error('reset trainers error:', tRes.error.message);
         if (pRes.error) console.error('reset portfolios error:', pRes.error.message);
-        setTrainers((tRes.data || []).map(mapTrainer).map(t => ({ ...t, category: enrichCategory(t.title, t.skills, t.category) })));
+        setTrainers((tRes.data || []).map(mapTrainer).map(t => ({ ...t, category: t.subscriptionPlan === 'Import Trainerpreneur' ? t.category : enrichCategory(t.title, t.skills, t.category) })));
         setPortfolios((pRes.data || []).map(mapPortfolio).map(p => ({ ...p, status: p.status || 'Selesai' })));
       })();
     }
@@ -546,7 +551,7 @@ export default function App() {
   // 6. Filtering Logic
   // Filter trainers first
   const filteredTrainers = trainers.filter((t) => {
-    const matchCategory = selectedCategory === 'all' || t.category === selectedCategory;
+    const matchCategory = selectedCategory === 'all' || t.category === selectedCategory || t.secondaryCategory === selectedCategory;
     const searchLower = searchQuery.toLowerCase().trim();
     if (!searchLower) return matchCategory;
 
@@ -556,7 +561,7 @@ export default function App() {
     const matchSkills = t.skills.some((s) => s.toLowerCase().includes(searchLower));
     const matchCerts = t.certifications.some((c) => c.toLowerCase().includes(searchLower));
 
-    return matchCategory && (matchName || matchTitle || matchSkills || matchCerts);
+    return matchCategory && (matchName || matchTitle || matchSkills || matchCerts || (t.trainingTopics || []).some((x) => x.toLowerCase().includes(searchLower)) || (t.location || '').toLowerCase().includes(searchLower));
   });
 
   // Filter portfolios
@@ -575,7 +580,7 @@ export default function App() {
   // Get item counts for categories (to display in tabs)
   const getCategoryCount = (cat: CategoryType | 'all') => {
     if (cat === 'all') return trainers.length;
-    return trainers.filter((t) => t.category === cat).length;
+    return trainers.filter((t) => t.category === cat || t.secondaryCategory === cat).length;
   };
 
   const handleSaveRegistration = (e: React.FormEvent) => {

@@ -35,169 +35,13 @@ export function parseQualification(text: string) {
 }
 
 export function getTrainerExtendedDetails(trainer: Trainer) {
-  const experienceVal = trainer.experience || '8 Years';
-  
-  let academic: string[] = trainer.academicQualification || [];
-  let professional: string[] = trainer.professionalQualification || [];
-  let companies: string[] = trainer.previousCompanies || [];
-  let topics: string[] = trainer.trainingTopics || [];
- 
-  if (academic.length === 0) {
-    if (trainer.category === 'safety') {
-      academic = [
-        'Bachelor of Occupational Safety & Health Management (OUM) — 2018',
-        'Diploma in Mechanical Engineering (UiTM) — 2013'
-      ];
-    } else if (trainer.category === 'technical') {
-      academic = [
-        'Bachelor of Computer Science (Information Systems) (UM) — 2016',
-        'Professional Certificate in Network Technology (Polytechnic) — 2012'
-      ];
-    } else if (trainer.category === 'soft_skills') {
-      academic = [
-        'Master of Organizational Psychology (UKM) — 2017',
-        'Bachelor of Mass Communication (UiTM) — 2012'
-      ];
-    } else if (trainer.category === 'management') {
-      academic = [
-        'Master of Business Administration (MBA) (USM) — 2015',
-        'Bachelor of Business Management (UUM) — 2010'
-      ];
-    } else if (trainer.category === 'marketing') {
-      academic = [
-        'Bachelor of Digital Marketing (UiTM) — 2019',
-        'Diploma in Strategic Communication (KPM) — 2015'
-      ];
-    } else if (trainer.category === 'finance') {
-      academic = [
-        'Bachelor of Accounting & Finance (UUM) — 2014',
-        'Diploma in Investment Analysis (UiTM) — 2010'
-      ];
-    } else {
-      academic = [
-        'Bachelor of Business Administration (UM) — 2016',
-        'Diploma in Market Analysis (Polytechnic) — 2012'
-      ];
-    }
-  } else {
-    // Ensure every academic entry has a year
-    academic = academic.map((a, i) => {
-      if (!/\b(19|20)\d{2}\b/.test(a)) {
-        const year = 2016 - i * 4;
-        return `${a} — ${year}`;
-      }
-      return a;
-    });
-  }
-
-  if (professional.length === 0) {
-    professional = [...trainer.certifications];
-    if (professional.length === 0) {
-      if (trainer.category === 'safety') {
-        professional = ['DOSH Registered Safety & Health Officer (SHO) — 2019', 'NIOSH Certified Trainer — 2020'];
-      } else if (trainer.category === 'technical') {
-        professional = ['AWS Certified Solutions Architect — 2021', 'Google Cloud Certified Professional — 2022'];
-      } else {
-        professional = ['HRD Corp Certified Professional Trainer — 2018', 'Certified Executive Coach — 2020'];
-      }
-    } else {
-      // Add a year if there isn't one
-      professional = professional.map((p, i) => {
-        if (!/\b(19|20)\d{2}\b/.test(p)) {
-          const year = 2022 - i * 2;
-          return `${p} — ${year}`;
-        }
-        return p;
-      });
-    }
-  } else {
-    // Add a year if there isn't one
-    professional = professional.map((p, i) => {
-      if (!/\b(19|20)\d{2}\b/.test(p)) {
-        const year = 2022 - i * 2;
-        return `${p} — ${year}`;
-      }
-      return p;
-    });
-  }
-
-  if (companies.length === 0) {
-    if (trainer.category === 'safety') {
-      companies = ['Petronas Chemicals Group', 'Sime Darby Plantation', 'Gamuda Berhad', 'Shell Malaysia'];
-    } else if (trainer.category === 'technical') {
-      companies = ['Intel Malaysia', 'Aerodyne Group', 'Standard Chartered Global Tech', 'Huawei Malaysia'];
-    } else if (trainer.category === 'soft_skills') {
-      companies = ['Maybank Academy', 'Astro Malaysia', 'CIMB Group', 'Maxis Berhad'];
-    } else if (trainer.category === 'management') {
-      companies = ['Khazanah Nasional', 'EPF (KWSP)', 'TNB (Tenaga Nasional)', 'Telekom Malaysia'];
-    } else if (trainer.category === 'marketing') {
-      companies = ['Shopee Malaysia', 'Grab Southeast Asia', 'Mindshare Malaysia', 'Media Prima'];
-    } else if (trainer.category === 'finance') {
-      companies = ['PwC Malaysia', 'EY Global', 'Maybank Investment Bank', 'Bank Negara Malaysia'];
-    } else {
-      companies = ['Sime Darby Berhad', 'UEM Sunrise', 'Boustead Holdings', 'MR D.I.Y. Group'];
-    }
-  }
-
-  if (topics.length === 0) {
-    if (trainer.category === 'safety') {
-      topics = [
-        'Occupational Safety & Health Act (OSHA) Awareness Session',
-        'Practical Fire Safety & Fire Risk Management Training',
-        'Industrial First Aid & Practical CPR Course',
-        'Job Safety Analysis & Detailed HIRARC Procedures'
-      ];
-    } else if (trainer.category === 'technical') {
-      topics = [
-        'Enterprise Cloud Architecture Construction Workshop (AWS & GCP)',
-        'Introduction to DevOps, Docker & Kubernetes Containers',
-        'Cybersecurity Awareness & Phishing Prevention Series',
-        'Infrastructure as Code Automation (Terraform Masterclass)'
-      ];
-    } else if (trainer.category === 'soft_skills') {
-      topics = [
-        'High-Impact Leadership Training & Organizational EQ Management',
-        'The Art of Assertive Communication & Strategic Corporate Influence',
-        'Team Conflict Resolution & Win-Win Negotiation Skills Workshop',
-        'High-Impact Presentation Delivery Techniques & Project Pitching'
-      ];
-    } else if (trainer.category === 'management') {
-      topics = [
-        'Strategic Plan & KPI Development for High-Performing Organizations',
-        'Professional Project Management Course (Agile & Scrum Methodology)',
-        'Transformational Leadership for Middle Management',
-        'Quality Management System (ISO 9001:2015) Requirements & Practices'
-      ];
-    } else if (trainer.category === 'marketing') {
-      topics = [
-        'Integrated Digital Marketing Campaign Strategies (FB, IG & Google Ads)',
-        'Creative Content Creation & Selling Copywriting Workshop',
-        'Web Analytics & Google Analytics 4 (GA4) for ROI Optimization',
-        'Corporate Brand Marketing & Social Media Reputation Management'
-      ];
-    } else if (trainer.category === 'finance') {
-      topics = [
-        'Finance for Non-Financial Managers (Finance for Non-Finance)',
-        'Practical Corporate Financial Statement Analysis & Interpretation',
-        'Budget Planning, Cash Flow Control & Sales Forecasting',
-        'Corporate Tax Compliance & SST Requirements in Malaysia'
-      ];
-    } else {
-      topics = [
-        'The Art of Business Strategy & Competitive Market Analysis',
-        'Efficient Supply Chain & Logistics Management',
-        'Creativity & Design Thinking in Solutions Workshop',
-        'Creative Problem Solving & Decision Making'
-      ];
-    }
-  }
-
+  const professional = trainer.professionalQualification || [];
   return {
-    academic,
-    professional,
-    experience: experienceVal,
-    companies,
-    topics
+    academic: trainer.academicQualification || [],
+    professional: professional.length ? professional : trainer.certifications,
+    experience: trainer.experience || '',
+    companies: trainer.previousCompanies || [],
+    topics: trainer.trainingTopics || []
   };
 }
 
@@ -581,7 +425,7 @@ export default function TrainerDetailModal({
 
   // Calculate dynamic rank based on rating and projectsCount compared to allTrainers
   let trainerRank: number | null = null;
-  if (allTrainers && allTrainers.length > 0) {
+  if (trainer.rating > 0 && allTrainers && allTrainers.length > 0) {
     const trainersToRank = allTrainers.map(t => t.id === trainer.id ? trainer : t);
     const sorted = [...trainersToRank].sort((a, b) => {
       if (b.rating !== a.rating) return b.rating - a.rating;
@@ -777,8 +621,8 @@ export default function TrainerDetailModal({
 
                 <div className="flex items-center space-x-1.5 mb-2">
                   <Star className="text-amber-500 fill-amber-500" size={16} />
-                  <span className="font-bold text-zinc-900 text-sm">{trainer.rating.toFixed(2)}</span>
-                  <span className="text-zinc-400 text-xs">/ 5</span>
+                  <span className="font-bold text-zinc-900 text-sm">{trainer.rating > 0 ? trainer.rating.toFixed(2) : 'Belum ada review'}</span>
+                  {trainer.rating > 0 && <span className="text-zinc-400 text-xs">/ 5</span>}
                 </div>
 
                 {isEditing ? (
@@ -814,8 +658,8 @@ export default function TrainerDetailModal({
                 ) : (
                   <>
                     <p className="text-xs text-zinc-500 flex items-center space-x-1.5 justify-center mb-4">
-                      <Briefcase size={12} className="text-red-500" />
-                      <span>Experience: <strong className="text-zinc-800 font-bold">{trainer.experience}</strong></span>
+                      {trainer.experience && <Briefcase size={12} className="text-red-500" />}
+                      <span style={{ display: trainer.experience ? undefined : 'none' }}>Experience: <strong className="text-zinc-800 font-bold">{trainer.experience}</strong></span>
                     </p>
 
                     {/* Contact Buttons */}
@@ -921,9 +765,11 @@ export default function TrainerDetailModal({
                 )}
 
                 {/* HRD Corp Badges */}
-                <div className="w-full pt-4 border-t border-zinc-200 mt-4 text-left">
-                  <HRDCorpBadges />
-                </div>
+                {(trainer.subscriptionPlan !== 'Import Trainerpreneur' || trainer.certifications.includes('HRD Corp Accredited Trainer')) && (
+                  <div className="w-full pt-4 border-t border-zinc-200 mt-4 text-left">
+                    <HRDCorpBadges accreditedOnly={trainer.subscriptionPlan === 'Import Trainerpreneur'} />
+                  </div>
+                )}
 
                 {/* Share Profile & QR Code Section */}
                 <div className="w-full pt-4 border-t border-zinc-200 mt-4 text-left">
@@ -1146,6 +992,7 @@ export default function TrainerDetailModal({
                       <p className="text-sm sm:text-md text-red-600 font-bold mt-1">
                         {trainer.title}
                       </p>
+                      {trainer.location && <p className="text-xs text-zinc-500 font-semibold mt-1">Lokasi: {trainer.location}</p>}
                     </div>
 
                     <div>
@@ -1178,7 +1025,7 @@ export default function TrainerDetailModal({
                     {/* Academic & Professional Qualifications Section */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5 pt-1">
                       {/* Academic Qualification */}
-                      <div className="p-4 rounded-xl bg-zinc-50/50 border border-zinc-200/60 shadow-3xs hover:border-red-200/50 transition-all duration-300">
+                      <div style={{ display: ext.academic.length ? undefined : 'none' }} className="p-4 rounded-xl bg-zinc-50/50 border border-zinc-200/60 shadow-3xs hover:border-red-200/50 transition-all duration-300">
                         <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3.5 flex items-center gap-2">
                           <GraduationCap size={15} className="text-red-400 shrink-0" />
                           Academic Qualification
@@ -1204,7 +1051,7 @@ export default function TrainerDetailModal({
                       </div>
 
                       {/* Professional Qualification */}
-                      <div className="p-4 rounded-xl bg-zinc-50/50 border border-zinc-200/60 shadow-3xs hover:border-red-200/50 transition-all duration-300">
+                      <div style={{ display: ext.professional.length ? undefined : 'none' }} className="p-4 rounded-xl bg-zinc-50/50 border border-zinc-200/60 shadow-3xs hover:border-red-200/50 transition-all duration-300">
                         <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3.5 flex items-center gap-2">
                           <Award size={15} className="text-red-400 shrink-0" />
                           Professional Qualification
@@ -1233,7 +1080,7 @@ export default function TrainerDetailModal({
                     {/* Years of Experience & Previous Companies */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5">
                       {/* Years of Career Experience */}
-                      <div className="p-4 rounded-xl bg-zinc-50/50 border border-zinc-200/60 shadow-3xs hover:border-red-200/50 transition-all duration-300 flex flex-col justify-between">
+                      <div style={{ display: ext.experience.length ? undefined : 'none' }} className="p-4 rounded-xl bg-zinc-50/50 border border-zinc-200/60 shadow-3xs hover:border-red-200/50 transition-all duration-300 flex flex-col justify-between">
                         <div>
                           <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                             <Clock size={15} className="text-red-400 shrink-0" />
@@ -1252,7 +1099,7 @@ export default function TrainerDetailModal({
                       </div>
 
                       {/* Previous Companies */}
-                      <div className="p-4 rounded-xl bg-zinc-50/50 border border-zinc-200/60 shadow-3xs hover:border-red-200/50 transition-all duration-300">
+                      <div style={{ display: ext.companies.length ? undefined : 'none' }} className="p-4 rounded-xl bg-zinc-50/50 border border-zinc-200/60 shadow-3xs hover:border-red-200/50 transition-all duration-300">
                         <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3.5 flex items-center gap-2">
                           <Building2 size={15} className="text-red-400 shrink-0" />
                           Previous Companies / Clients
@@ -1271,7 +1118,7 @@ export default function TrainerDetailModal({
                     </div>
 
                     {/* Training Topics Conducted */}
-                    <div className="p-4 rounded-xl bg-zinc-50/50 border border-zinc-200/60 shadow-3xs hover:border-red-200/50 transition-all duration-300">
+                    <div style={{ display: ext.topics.length ? undefined : 'none' }} className="p-4 rounded-xl bg-zinc-50/50 border border-zinc-200/60 shadow-3xs hover:border-red-200/50 transition-all duration-300">
                       <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-3.5 flex items-center gap-2">
                         <BookOpen size={15} className="text-red-400 shrink-0" />
                         Training Experience / Topics Conducted

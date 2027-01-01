@@ -22,7 +22,7 @@ export default function TrainerBentoGrid({
 }: TrainerBentoGridProps) {
   
   // Dynamic filter lists
-  const filteredTrainers = trainers.filter((t) => category === 'all' || t.category === category);
+  const filteredTrainers = trainers.filter((t) => category === 'all' || t.category === category || t.secondaryCategory === category);
   const filteredPortfolios = portfolios.filter((p) => category === 'all' || p.category === category);
 
   // Sort all trainers to find top 5 overall
@@ -32,7 +32,7 @@ export default function TrainerBentoGrid({
     }
     return b.projectsCount - a.projectsCount;
   });
-  const topFiveIds = sortedTrainersForRanking.slice(0, 5).map(t => t.id);
+  const topFiveIds = sortedTrainersForRanking.filter(t => t.rating > 0).slice(0, 5).map(t => t.id);
 
   // Helper colors
   const getCategoryTheme = (cat: string) => {
@@ -413,7 +413,7 @@ export default function TrainerBentoGrid({
                   {/* Rating badge */}
                   <div className="w-fit bg-zinc-950/50 backdrop-blur-md px-1.5 py-0.5 md:px-2.5 md:py-1 rounded-full flex items-center space-x-1 border border-white/10 shadow-sm">
                     <Star className="text-amber-400 fill-amber-400" size={9} />
-                    <span className="text-[9px] md:text-[11px] font-extrabold text-white">{tr.rating.toFixed(2)}</span>
+                    <span className="text-[9px] md:text-[11px] font-extrabold text-white">{tr.rating > 0 ? tr.rating.toFixed(2) : 'Belum ada review'}</span>
                   </div>
 
                   <div className="space-y-1.5 md:space-y-2 mt-auto">
@@ -457,7 +457,7 @@ export default function TrainerBentoGrid({
                         </p>
                       </div>
                       <div className="border-t border-white/10 pt-1 md:pt-2 text-[9px] md:text-[11px] text-zinc-300 font-medium tracking-wide">
-                        Experience: <span className="font-bold text-white">{tr.experience}</span>
+                        {tr.experience && <>Experience: <span className="font-bold text-white">{tr.experience}</span></>}
                       </div>
                     </div>
                   </div>
